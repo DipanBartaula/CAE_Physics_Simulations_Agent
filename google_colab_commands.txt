@@ -1,0 +1,234 @@
+=== Google Colab Commands ===
+
+# Cell 1: Clone and setup the project
+!git clone https://github.com/your-repo/physics-simulation-system.git
+%cd physics-simulation-system
+!python colab_setup.py
+
+# Cell 2: Setup authentication token for ngrok (get from ngrok.com)
+!./ngrok authtoken YOUR_NGROK_TOKEN_HERE
+
+# Cell 3: Create service account credentials
+# Upload your service_account.json file or create it manually
+service_account_json = {
+    "type": "service_account",
+    "project_id": "your-project-id",
+    # ... add your actual credentials here
+}
+
+import json
+with open("service_account.json", "w") as f:
+    json.dump(service_account_json, f)
+
+# Cell 4: Setup environment variables
+import os
+os.environ["GOOGLE_DRIVE_FOLDER_ID"] = "your_google_drive_folder_id"
+os.environ["WEBHOOK_URL"] = "your_webhook_url"
+
+# Cell 5: Start ngrok tunnel in background
+import subprocess
+import time
+import threading
+
+def start_ngrok():
+    subprocess.Popen(['./ngrok', 'http', '5000'], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+ngrok_thread = threading.Thread(target=start_ngrok)
+ngrok_thread.daemon = True
+ngrok_thread.start()
+time.sleep(3)
+
+# Get ngrok URL
+!curl -s http://localhost:4040/api/tunnels | python -m json.tool
+
+# Cell 6: Start the simulation system
+from main import main
+import threading
+
+def run_server():
+    main()
+
+server_thread = threading.Thread(target=run_server)
+server_thread.daemon = True
+server_thread.start()
+
+print("🎯 Physics Simulation System is now running!")
+print("Access the API via the ngrok URL shown above")
+
+# Cell 7: Test the system with a sample simulation
+import requests
+import json
+import time
+
+# Replace with your ngrok URL
+API_URL = "https://your-ngrok-url.ngrok.io"
+
+# Test simulation request
+test_request = {
+    "user_id": "test_user_123",
+    "request": "Simulate a simple pendulum with length 1m, initial angle 30 degrees, for 10 seconds. Show position and energy plots."
+}
+
+print("🧪 Testing simulation...")
+response = requests.post(f"{API_URL}/simulate", json=test_request)
+print("Response:", response.json())
+
+if response.status_code == 200:
+    job_data = response.json()
+    job_id = job_data.get("job_id")
+    
+    if job_id:
+        print(f"✅ Job submitted: {job_id}")
+        
+        # Monitor job status
+        for i in range(30):  # Check for 30 seconds
+            status_response = requests.get(f"{API_URL}/status/{job_id}")
+            if status_response.status_code == 200:
+                status = status_response.json().get("status")
+                print(f"Job status: {status}")
+                
+                if status in ["COMPLETED", "FAILED"]:
+                    break
+            
+            time.sleep(1)
+
+# Cell 8: Advanced simulation example
+advanced_request = {
+    "user_id": "advanced_user_456", 
+    "request": """
+    Create a 2D fluid dynamics simulation using the Navier-Stokes equations.
+    Setup:
+    - 100x100 grid
+    - Reynolds number = 1000
+    - Obstacle: circle at center with radius 10
+    - Inlet velocity: 1.0 m/s from left boundary
+    - Run for 1000 time steps
+    - Generate velocity field plots and streamlines
+    - Export pressure and velocity data
+    """
+}
+
+print("🌊 Testing advanced fluid simulation...")
+advanced_response = requests.post(f"{API_URL}/simulate", json=advanced_request)
+print("Response:", advanced_response.json())
+
+# Cell 9: Human-in-the-loop interaction example  
+def interactive_simulation():
+    """Example of human-in-the-loop simulation refinement"""
+    
+    initial_request = {
+        "user_id": "interactive_user",
+        "request": "I want to simulate planetary motion, but I'm not sure about the parameters."
+    }
+    
+    print("🪐 Starting interactive simulation...")
+    response = requests.post(f"{API_URL}/simulate", json=initial_request)
+    
+    # The system will ask for clarification via the planner agent
+    # You can then refine the request based on the planner's suggestions
+    
+    refined_request = {
+        "user_id": "interactive_user",
+        "request": """
+        Simulate the motion of Earth around the Sun:
+        - Use actual Earth-Sun parameters
+        - Simulation time: 2 years
+        - Include elliptical orbit effects
+        - Show trajectory, velocity, and distance plots
+        - Calculate orbital period and compare with actual value
+        """
+    }
+    
+    final_response = requests.post(f"{API_URL}/simulate", json=refined_request)
+    return final_response.json()
+
+# interactive_result = interactive_simulation()
+# print("Interactive simulation result:", interactive_result)
+
+# Cell 10: Monitor system health
+def monitor_system():
+    """Monitor the simulation system health"""
+    try:
+        health_response = requests.get(f"{API_URL}/health")
+        if health_response.status_code == 200:
+            print("✅ System is healthy")
+            return True
+        else:
+            print("❌ System health check failed")
+            return False
+    except Exception as e:
+        print(f"❌ System unreachable: {e}")
+        return False
+
+# Check system health
+monitor_system()
+
+print("🎉 Setup and testing complete!")
+print("\n📚 Usage Examples:")
+print("1. Basic physics: pendulum, oscillators, projectile motion")
+print("2. Fluid dynamics: flow simulations, turbulence") 
+print("3. Quantum mechanics: wave functions, particle dynamics")
+print("4. Electromagnetism: field simulations, wave propagation")
+print("5. Thermodynamics: heat transfer, phase transitions")
+
+=== Additional Files for Production ===
+
+# docker-compose.yml (for containerized deployment)
+version: '3.8'
+services:
+  physics-sim:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+    volumes:
+      - ./results:/app/results
+      - ./logs:/app/logs
+    depends_on:
+      - redis
+  
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+
+# Dockerfile
+FROM julia:1.8
+WORKDIR /app
+
+# Install Python
+RUN apt-get update && apt-get install -y python3 python3-pip
+
+# Install Julia packages
+RUN julia -e 'using Pkg; Pkg.add(["DifferentialEquations", "Plots", "CSV", "DataFrames"])'
+
+# Install Python requirements
+COPY requirements.txt .
+RUN pip3 install -r requirements.txt
+
+# Copy application
+COPY . .
+
+EXPOSE 5000
+CMD ["python3", "main.py"]
+
+# systemd service file (physics-sim.service)
+[Unit]
+Description=Physics Simulation System
+After=network.target
+
+[Service]
+Type=simple
+User=physics-sim
+WorkingDirectory=/opt/physics-simulation-system
+ExecStart=/usr/bin/python3 main.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+
+=== Extended Julia Templates ===
+
+
