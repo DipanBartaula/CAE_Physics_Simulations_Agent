@@ -25,5 +25,12 @@ class Config:
     JOB_TIMEOUT = 3600  # 1 hour
     
     # Flask Configuration
-    FLASK_PORT = 5000
-    FLASK_DEBUG = True
+    FLASK_PORT = int(os.getenv('FLASK_PORT', 5000))
+    FLASK_DEBUG = os.getenv('FLASK_DEBUG', 'True').lower() == 'true'
+    
+    # Working Directory Configuration
+    WORK_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'work')
+    
+    # MongoDB Configuration - Simple local setup without authentication
+    MONGODB_URI = 'mongodb://localhost:27017'
+    MONGODB_DB_NAME = 'physics_simulations'

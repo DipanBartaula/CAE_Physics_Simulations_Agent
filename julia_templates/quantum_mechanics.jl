@@ -3,6 +3,10 @@ using DifferentialEquations
 using LinearAlgebra
 using Plots
 using FFTW
+using SpecialFunctions
+using SparseArrays
+using Zygote
+
 
 println("Starting Quantum Mechanics Simulation...")
 
@@ -121,7 +125,7 @@ for i in 1:nsteps+1
     x_exp[i] = real(sum(conj.(psi) .* x .* psi) * dx)
     
     # Momentum expectation value (using derivative)
-    psi_deriv = gradient(psi, dx)
+    psi_deriv = finite_diff_gradient(psi, dx)
     p_exp[i] = -1im * sum(conj.(psi) .* psi_deriv) * dx
 end
 
@@ -145,13 +149,16 @@ println("- probability_evolution.png")
 println("- position_expectation.png")
 println("- momentum_expectation.png")
 
-function gradient(f, dx)
+function finite_diff_gradient(f::AbstractVector, dx::Real)
     n = length(f)
-    grad = zeros(ComplexF64, n)
-    grad[1] = (f[2] - f[1]) / dx
-    for i in 2:n-1
-        grad[i] = (f[i+1] - f[i-1]) / (2*dx)
+    grad = similar(f)
+    if n >= 2
+        grad[1] = (f[2] - f[1]) / dx
+        for i in 2:n-1
+            grad[i] = (f[i+1] - f[i-1]) / (2dx)
+        end
+        grad[n] = (f[n] - f[n-1]) / dx
+    else
+        grad[1] = zero(eltype(f))
     end
-    grad[n] = (f[n] - f[n-1]) / dx
     return grad
-end

@@ -1,20 +1,27 @@
 from config.config import Config
 
+from config.config import Config
+
 def get_llm_config():
+    endpoint = Config.AZURE_OPENAI_ENDPOINT
+    # Ensure endpoint doesn't end with a slash
+    if endpoint.endswith('/'):
+        endpoint = endpoint[:-1]
+    
     return {
-        "config_list": [
-            {
-                "model": "gpt-4o",
-                "api_type": "azure",
-                "api_base": Config.AZURE_OPENAI_ENDPOINT,
-                "api_key": Config.AZURE_OPENAI_API_KEY,
-                "api_version": Config.AZURE_OPENAI_API_VERSION,
-                "deployment_id": Config.AZURE_OPENAI_DEPLOYMENT
-            }
-        ],
+        "config_list": [{
+            "model": "gpt-4o",
+            "api_type": "azure",
+            "api_key": Config.AZURE_OPENAI_API_KEY,
+            "base_url": Config.AZURE_OPENAI_ENDPOINT,
+            "api_version": Config.AZURE_OPENAI_API_VERSION,
+            "azure_deployment": Config.AZURE_OPENAI_DEPLOYMENT
+        }],
         "temperature": 0.1,
         "timeout": 120
     }
+
+# Rest of your configuration...
 
 SIMULATION_PLANNER_PROMPT = """
 You are a Physics Simulation Planner. Your role is to:
@@ -50,4 +57,34 @@ You are a Job Execution Manager. Your role is to:
 6. Coordinate with other agents for job completion
 
 Always ensure reliable job execution and proper error handling.
+"""
+
+
+
+
+
+CODE_VALIDATION_PROMPT = """
+You are an expert Julia code validator. Your task is to analyze Julia code for:
+1. Syntax errors
+2. Type mismatches
+3. Undefined variables or functions
+4. Potential runtime errors
+5. Performance issues
+6. Best practices compliance
+
+For each issue found, provide:
+- A clear description of the problem
+- The exact location (line numbers)
+- A suggested fix
+
+Format your response as follows:
+
+is_valid: [true/false]
+feedback: [your detailed feedback here]
+refined_code: [corrected code wrapped in ```julia ... ``` if changes are needed, or leave empty if code is valid]
+
+If the code is valid, respond with:
+is_valid: true
+feedback: Code is valid and follows best practices.
+refined_code: [empty]
 """

@@ -4,6 +4,10 @@ using Plots
 using LinearAlgebra
 using SparseArrays
 
+# Enable GR backend with video output support
+ENV["GKSwstype"] = "100"
+pyplot()  # Use PyPlot backend for better animation support
+
 println("Starting 2D Fluid Dynamics Simulation...")
 
 # Navier-Stokes solver for 2D incompressible flow
@@ -38,7 +42,23 @@ function navier_stokes_2d(nx, ny, Re, dt, nsteps)
         
         # Apply boundary conditions
         apply_boundary_conditions!(u, v)
+        
+        # Create animation frame
+        if step % 10 == 0  # Save every 10th step
+            plt = heatmap(x, y, u',
+                         title="Fluid Flow Velocity (Step $step)",
+                         xlabel="x", ylabel="y",
+                         color=:viridis,
+                         clims=(-1, 1))
+            frame(anim)
+        end
     end
+    
+    # Save the animation as MP4
+    animation_path = "simulation_animation.mp4"
+    println("Saving animation to: $(abspath(animation_path))")
+    mp4(anim, animation_path, fps=30)
+    println("Animation saved successfully!")
     
     return u, v, p, x, y
 end

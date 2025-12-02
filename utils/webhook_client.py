@@ -3,11 +3,15 @@ import json
 from config.config import Config
 
 class WebhookClient:
-    def __init__(self):
-        self.webhook_url = Config.WEBHOOK_URL
+    def __init__(self, webhook_url=None):
+        self.webhook_url = webhook_url
     
     def send_notification(self, payload):
         """Send notification via webhook"""
+        if not self.webhook_url:
+            print("No webhook URL provided")
+            return False
+            
         try:
             headers = {
                 'Content-Type': 'application/json'

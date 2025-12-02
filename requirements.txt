@@ -1,17 +1,43 @@
-pyautogen==0.2.18
-flask==2.3.3
-requests==2.31.0
-google-auth==2.23.3
-google-auth-oauthlib==1.1.0
-google-auth-httplib2==0.1.1
-google-api-python-client==2.103.0
-pydrive2==1.17.0
-julia==0.6.1
-asyncio==3.4.3
-threading-timer==0.1.0
-python-dotenv==1.0.0
-pyngrok==7.0.0
-celery==5.3.4
-redis==5.0.1
-webhook==1.0.2
-openai==1.3.0
+pyautogen>=0.2.0
+openai>=1.3.0
+flask
+requests
+google-auth
+google-auth-oauthlib>=0.4.6
+google-auth-httplib2
+google-api-python-client
+julia
+asyncio
+python-dotenv
+boto3>=1.28.0
+botocore>=1.31.0
+pyngrok
+celery
+redis
+openai
+pymongo
+dnspython
+waitress
+subprocess
+argparse
+
+
+
+
+
+# flask==2.3.3
+# requests==2.31.0
+# google-auth==2.23.3
+# google-auth-oauthlib==1.1.0
+# google-auth-httplib2==0.1.1
+# google-api-python-client==2.103.0
+# pydrive2==1.17.0
+# julia==0.6.1
+# asyncio==3.4.3
+# threading-timer==0.1.0
+# python-dotenv==1.0.0
+# pyngrok==7.0.0
+# celery==5.3.4
+# redis==5.0.1
+# webhook==1.0.2
+# openai==1.3.0
